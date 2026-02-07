@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be Mine ❤️</title>
+
+<style>
+
+body{
+    margin:0;
+    overflow:hidden;
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(45deg,#ff9a9e,#fad0c4);
+}
+
+/* Question Text */
+h1{
+    margin-top:30vh;
+    font-size:7vw;
+    color:white;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    50%{transform:scale(1.05);}
+}
+
+/* Button Base */
+button{
+    padding:12px 22px;
+    font-size:5vw;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+/* YES Button */
+.yes{
+    background:#ff4d6d;
+    color:white;
+    transition:0.3s;
+    position:relative;
+    z-index:2;
+}
+
+/* NO Button */
+.no{
+    background:gray;
+    color:white;
+    position:absolute;
+    left:60%;
+    top:60%;
+    transform:translate(-50%,-50%);
+    transition:0.2s;
+}
+
+/* Heart Particles */
+.particle{
+    position:absolute;
+    font-size:20px;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    from{transform:translateY(-10vh);}
+    to{transform:translateY(110vh);}
+}
+
+</style>
+</head>
+
+<body>
+
+<h1 id="question">Will you be mine Manya? ❤️</h1>
+
+<button id="yesBtn" class="yes" onclick="yesClicked()">Yes 💖</button>
+<button id="noBtn" class="no" onclick="noClicked()">No 😢</button>
+
+<script>
+
+let scale = 1;
+let plsCount = 0;
+
+const MAX_SCALE = 2.5;
+const MAX_NO_CLICKS = 3;
+
+/* YES BUTTON */
+function yesClicked(){
+    window.location.href = "yes.html";
+}
+
+/* NO BUTTON */
+function noClicked(){
+
+    let noBtn = document.getElementById("noBtn");
+    let yesBtn = document.getElementById("yesBtn");
+
+    plsCount++;
+
+    /* Remove NO after 3 clicks */
+    if(plsCount > MAX_NO_CLICKS){
+        noBtn.style.display = "none";
+        document.getElementById("question").innerText =
+            "You only have YES option left 😌❤️";
+        return;
+    }
+
+    /* Grow YES safely */
+    if(scale < MAX_SCALE){
+        scale *= 1.2;
+        if(scale > MAX_SCALE) scale = MAX_SCALE;
+        yesBtn.style.transform = "scale("+scale+")";
+    }
+
+    /* ---------- Prevent Overlap ---------- */
+    let tries = 0;
+
+    while(tries < 50){
+
+        let randomX = Math.random()*85;
+        let randomY = Math.random()*85;
+
+        noBtn.style.left = randomX + "%";
+        noBtn.style.top = randomY + "%";
+
+        let noRect = noBtn.getBoundingClientRect();
+        let yesRect = yesBtn.getBoundingClientRect();
+
+        let overlap = !(
+            noRect.right < yesRect.left ||
+            noRect.left > yesRect.right ||
+            noRect.bottom < yesRect.top ||
+            noRect.top > yesRect.bottom
+        );
+
+        if(!overlap) break;
+
+        tries++;
+    }
+
+    /* Random rotation */
+    noBtn.style.transform =
+        "rotate("+(Math.random()*40-20)+"deg)";
+
+    document.getElementById("question").innerText =
+        "Will you " + "pls ".repeat(plsCount) + "be mine? ❤️";
+}
+
+/* Heart Particles */
+const hearts=["❤️","💖","💕","💘"];
+
+function createParticle(){
+
+    let p=document.createElement("div");
+    p.classList.add("particle");
+    p.innerHTML=hearts[Math.floor(Math.random()*hearts.length)];
+
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDuration=(Math.random()*3+2)+"s";
+
+    document.body.appendChild(p);
+
+    setTimeout(()=>p.remove(),4000);
+}
+
+setInterval(createParticle,350);
+
+</script>
+
+</body>
+</html>
